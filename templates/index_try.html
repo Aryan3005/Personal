@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Chat with Aryan</title>
+    <link rel="icon" type="image/png" href="/static/aryan_avatar.png">
+    <link rel="apple-touch-icon" href="/static/aryan_avatar.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cream: #FDF6E3;
+            --cream-dark: #F5ECD7;
+            --warm-white: #FFFDF9;
+            --coffee: #8B7355;
+            --coffee-light: #A89076;
+            --coffee-dark: #6B5344;
+            --terracotta: #C4846C;
+            --terracotta-light: #D4A08C;
+            --sage: #9CAF88;
+            --sage-light: #B5C4A5;
+            --sand: #E8DCC4;
+            --text-dark: #4A4039;
+            --text-medium: #6B5F54;
+            --text-light: #8B7F74;
+            --shadow-soft: rgba(107, 83, 68, 0.08);
+            --shadow-medium: rgba(107, 83, 68, 0.12);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Nunito', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--cream-dark) 100%);
+            color: var(--text-dark);
+            overflow: hidden;
+        }
+
+        .app {
+            display: flex;
+            height: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            gap: 24px;
+        }
+
+        /* Left Panel - Avatar */
+        .left-panel {
+            width: 320px;
+            background: var(--warm-white);
+            border-radius: 24px;
+            box-shadow: 0 4px 24px var(--shadow-soft), 0 1px 3px var(--shadow-medium);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-height: 0;
+        }
+
+        .avatar-header {
+            padding: 20px 20px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--sand);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--coffee-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .logo-sub {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .avatar-section {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 24px;
+        }
+
+        .avatar-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-container:hover {
+            transform: scale(1.03);
+        }
+
+        /* Orbiting Rings - Elegant Animation */
+        .orbit-ring {
+            position: absolute;
+            border: 1px solid transparent;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .orbit-ring:nth-child(1) {
+            inset: -20px;
+            border-top-color: var(--terracotta-light);
+            animation: orbit1 4s linear infinite;
+        }
+
+        .orbit-ring:nth-child(2) {
+            inset: -32px;
+            border-top-color: var(--sage-light);
+            animation: orbit2 5s linear infinite reverse;
+        }
+
+        .orbit-ring:nth-child(3) {
+            inset: -44px;
+            border-top-color: var(--coffee-light);
+            animation: orbit3 6s linear infinite;
+        }
+
+        @keyframes orbit1 { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes orbit2 { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes orbit3 { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .avatar-container:hover .orbit-ring,
+        .avatar-container.listening .orbit-ring,
+        .avatar-container.speaking .orbit-ring,
+        .avatar-container.processing .orbit-ring {
+            opacity: 0.7;
+        }
+
+        /* Avatar Glow */
+        .avatar-glow {
+            position: absolute;
+            inset: -24px;
+            border-radius: 50%;
+            opacity: 0;
+            filter: blur(20px);
+            transition: opacity 0.4s ease;
+        }
+
+        .avatar-container.listening .avatar-glow {
+            opacity: 0.3;
+            background: radial-gradient(circle, var(--terracotta) 0%, transparent 70%);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        .avatar-container.speaking .avatar-glow {
+            opacity: 0.3;
+            background: radial-gradient(circle, var(--sage) 0%, transparent 70%);
+            animation: glowPulse 1.5s ease-in-out infinite;
+        }
+
+        .avatar-container.processing .avatar-glow {
+            opacity: 0.3;
+            background: radial-gradient(circle, var(--coffee-light) 0%, transparent 70%);
+            animation: glowPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.05); }
+        }
+
+        /* Avatar Ring */
+        .avatar-ring {
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 3px solid var(--sand);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .avatar-container:hover .avatar-ring {
+            opacity: 1;
+            border-color: var(--terracotta-light);
+        }
+
+        .avatar-container.listening .avatar-ring {
+            opacity: 1;
+            border-color: var(--terracotta);
+            animation: breathe 2s ease-in-out infinite;
+        }
+
+        .avatar-container.speaking .avatar-ring {
+            opacity: 1;
+            border-color: var(--sage);
+            animation: breathe 1.5s ease-in-out infinite;
+        }
+
+        .avatar-container.processing .avatar-ring {
+            opacity: 1;
+            border-color: var(--coffee);
+            animation: breathe 1s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.06); opacity: 0.5; }
+        }
+
+        .avatar-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--warm-white);
+            box-shadow: 0 8px 32px var(--shadow-medium);
+            position: relative;
+            z-index: 2;
+            background: var(--sand);
+        }
+
+        .avatar-label {
+            margin-top: 24px;
+            font-size: 0.95rem;
+            color: var(--text-medium);
+            text-align: center;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .avatar-container.listening ~ .avatar-label {
+            color: var(--terracotta);
+        }
+
+        .avatar-container.speaking ~ .avatar-label {
+            color: var(--sage);
+        }
+
+        /* Status */
+        .status-section {
+            padding: 12px 20px;
+            border-top: 1px solid var(--sand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--cream);
+            flex-shrink: 0;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--sage);
+            transition: all 0.3s;
+        }
+
+        .status-dot.listening {
+            background: var(--terracotta);
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        .status-dot.processing {
+            background: var(--coffee);
+            animation: pulse-dot 1s ease-in-out infinite;
+        }
+
+        .status-dot.speaking {
+            background: var(--sage);
+            animation: pulse-dot 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .status-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-medium);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            padding: 14px 16px;
+            border-top: 1px solid var(--sand);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--cream);
+            flex-shrink: 0;
+        }
+
+        .quick-btn {
+            padding: 10px 14px;
+            background: var(--warm-white);
+            border: 1px solid var(--sand);
+            border-radius: 12px;
+            color: var(--text-dark);
+            font-size: 0.8rem;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .quick-btn:hover {
+            background: var(--sand);
+            border-color: var(--coffee-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-soft);
+        }
+
+        /* Right Panel - Chat */
+        .right-panel {
+            flex: 1;
+            background: var(--warm-white);
+            border-radius: 24px;
+            box-shadow: 0 4px 24px var(--shadow-soft), 0 1px 3px var(--shadow-medium);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--sand);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--coffee-dark);
+        }
+
+        .chat-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-left: auto;
+        }
+
+        /* Transcript */
+        .transcript-area {
+            padding: 20px 28px;
+            background: var(--cream);
+            border-bottom: 1px solid var(--sand);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .transcript-area.listening {
+            background: linear-gradient(135deg, rgba(196, 132, 108, 0.1) 0%, rgba(196, 132, 108, 0.05) 100%);
+        }
+
+        .transcript-area.speaking {
+            background: linear-gradient(135deg, rgba(156, 175, 136, 0.1) 0%, rgba(156, 175, 136, 0.05) 100%);
+        }
+
+        .transcript-content {
+            text-align: center;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+            max-width: 600px;
+        }
+
+        .transcript-placeholder {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        .transcript-interim {
+            color: var(--text-light);
+        }
+
+        /* Conversation */
+        .conversation {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: linear-gradient(180deg, var(--warm-white) 0%, var(--cream) 100%);
+        }
+
+        .conversation::-webkit-scrollbar { width: 6px; }
+        .conversation::-webkit-scrollbar-track { background: transparent; }
+        .conversation::-webkit-scrollbar-thumb { 
+            background: var(--sand); 
+            border-radius: 3px; 
+        }
+        .conversation::-webkit-scrollbar-thumb:hover { 
+            background: var(--coffee-light); 
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--sand);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--coffee);
+        }
+
+        .message.user .message-avatar {
+            background: var(--terracotta-light);
+            color: white;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 16px 20px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .message.aryan .message-bubble {
+            background: var(--warm-white);
+            border: 1px solid var(--sand);
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 8px var(--shadow-soft);
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-light) 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 12px rgba(196, 132, 108, 0.25);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 12px;
+        }
+
+        .message-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--coffee);
+        }
+
+        .message.user .message-name {
+            color: rgba(255,255,255,0.85);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-light);
+        }
+
+        .message.user .message-time {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .message-text {
+            font-size: 0.95rem;
+            line-height: 1.65;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 28px;
+            border-top: 1px solid var(--sand);
+            background: var(--warm-white);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: var(--cream);
+            border: 2px solid var(--sand);
+            border-radius: 18px;
+            padding: 6px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--terracotta-light);
+            box-shadow: 0 0 0 4px rgba(196, 132, 108, 0.1);
+        }
+
+        .text-input {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 12px 16px;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .text-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-light) 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(196, 132, 108, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(196, 132, 108, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Interrupt Button - Below avatar */
+        .interrupt-btn {
+            margin-top: 16px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--terracotta) 0%, #B5736B 100%);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(196, 132, 108, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .interrupt-btn.visible {
+            display: flex;
+        }
+
+        .interrupt-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(196, 132, 108, 0.45);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Resume Button */
+        .resume-btn {
+            padding: 10px 14px;
+            background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-light) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.8rem;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .resume-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(196, 132, 108, 0.4);
+        }
+
+        .resume-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Resume Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(74, 64, 57, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--warm-white);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 900px;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(107, 83, 68, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--sand);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--coffee-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title svg {
+            width: 22px;
+            height: 22px;
+            color: var(--terracotta);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-btn.download {
+            background: linear-gradient(135deg, var(--sage) 0%, var(--sage-light) 100%);
+            border: none;
+            color: white;
+        }
+
+        .modal-btn.download:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(156, 175, 136, 0.4);
+        }
+
+        .modal-btn.close {
+            background: var(--cream);
+            border: 1px solid var(--sand);
+            color: var(--text-medium);
+        }
+
+        .modal-btn.close:hover {
+            background: var(--sand);
+        }
+
+        .modal-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .modal-body {
+            flex: 1;
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        .modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 12px;
+            background: var(--cream);
+        }
+
+        /* Welcome Message */
+        .welcome-message {
+            text-align: center;
+            padding: 60px 40px;
+            color: var(--text-medium);
+        }
+
+        .welcome-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--coffee-dark);
+            margin-bottom: 12px;
+        }
+
+        .welcome-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Responsive - Large screens (13-14 inch laptops) */
+        @media (max-width: 1400px) {
+            .app {
+                max-width: 100%;
+                padding: 16px;
+                gap: 16px;
+            }
+            .left-panel {
+                width: 280px;
+            }
+            .avatar-image {
+                width: 120px;
+                height: 120px;
+            }
+            .avatar-section {
+                padding: 24px 20px;
+            }
+            .quick-btn {
+                padding: 12px 14px;
+                font-size: 0.8rem;
+            }
+            .chat-header {
+                padding: 16px 20px;
+            }
+            .transcript-area {
+                padding: 16px 20px;
+                min-height: 60px;
+            }
+            .conversation {
+                padding: 16px 20px;
+            }
+            .input-area {
+                padding: 16px 20px;
+            }
+            .message-bubble {
+                padding: 12px 16px;
+            }
+        }
+
+        /* Medium screens */
+        @media (max-width: 1100px) {
+            .left-panel {
+                width: 240px;
+            }
+            .avatar-image {
+                width: 100px;
+                height: 100px;
+            }
+            .avatar-section {
+                padding: 20px 16px;
+            }
+            .avatar-label {
+                font-size: 0.85rem;
+            }
+            .quick-actions {
+                padding: 16px;
+                gap: 8px;
+            }
+            .quick-btn {
+                padding: 10px 12px;
+                font-size: 0.75rem;
+            }
+            .chat-title {
+                font-size: 1rem;
+            }
+            .transcript-content {
+                font-size: 0.95rem;
+            }
+            .modal-content {
+                max-width: 95%;
+                height: 80vh;
+            }
+        }
+
+        /* Tablet/narrow screens */
+        @media (max-width: 900px) {
+            .app {
+                flex-direction: column;
+                padding: 12px;
+                gap: 12px;
+                height: auto;
+                min-height: 100%;
+                overflow-y: auto;
+            }
+            html, body {
+                overflow-y: auto;
+            }
+            .left-panel {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                border-radius: 16px;
+            }
+            .avatar-header {
+                width: 100%;
+                padding: 14px 16px;
+            }
+            .avatar-section {
+                flex: 1;
+                padding: 16px;
+                min-width: 180px;
+            }
+            .avatar-image {
+                width: 80px;
+                height: 80px;
+            }
+            .orbit-ring:nth-child(1) { inset: -12px; }
+            .orbit-ring:nth-child(2) { inset: -20px; }
+            .orbit-ring:nth-child(3) { inset: -28px; }
+            .avatar-glow { inset: -16px; }
+            .avatar-ring { inset: -8px; }
+            .quick-actions {
+                flex: 1;
+                min-width: 180px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 12px;
+            }
+            .quick-btn {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+                padding: 10px;
+            }
+            .resume-btn {
+                flex: 1;
+                min-width: 120px;
+            }
+            .status-section {
+                width: 100%;
+                padding: 12px 16px;
+            }
+            .right-panel {
+                border-radius: 16px;
+                min-height: 500px;
+            }
+            .interrupt-btn {
+                margin-top: 12px;
+                padding: 10px 20px;
+                font-size: 0.8rem;
+            }
+            .chat-header {
+                padding: 14px 16px;
+            }
+            .chat-title {
+                font-size: 1rem;
+            }
+            .transcript-area {
+                padding: 12px 16px;
+                min-height: 50px;
+            }
+            .conversation {
+                padding: 12px 16px;
+                gap: 14px;
+            }
+            .message-bubble {
+                max-width: 85%;
+                padding: 12px 14px;
+            }
+            .input-area {
+                padding: 12px 16px;
+            }
+        }
+
+        /* Small mobile */
+        @media (max-width: 600px) {
+            .app {
+                padding: 8px;
+                gap: 8px;
+            }
+            .left-panel {
+                border-radius: 12px;
+            }
+            .avatar-header {
+                padding: 12px;
+            }
+            .logo {
+                font-size: 1.25rem;
+            }
+            .avatar-section {
+                padding: 12px;
+            }
+            .avatar-image {
+                width: 70px;
+                height: 70px;
+            }
+            .quick-actions {
+                padding: 10px;
+                gap: 6px;
+            }
+            .quick-btn, .resume-btn {
+                min-width: 100px;
+                padding: 8px;
+                font-size: 0.7rem;
+            }
+            .right-panel {
+                border-radius: 12px;
+                min-height: 400px;
+            }
+            .chat-header {
+                padding: 12px;
+            }
+            .chat-subtitle {
+                display: none;
+            }
+            .conversation {
+                padding: 10px 12px;
+            }
+            .message-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 0.75rem;
+            }
+            .message-bubble {
+                max-width: 90%;
+                padding: 10px 12px;
+            }
+            .input-area {
+                padding: 10px 12px;
+            }
+            .text-input {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+            .send-btn {
+                padding: 10px 16px;
+            }
+            .modal-content {
+                width: 95%;
+                height: 90vh;
+            }
+            .modal-header {
+                padding: 14px 16px;
+            }
+            .modal-title {
+                font-size: 1rem;
+            }
+            .modal-btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Left Panel -->
+        <aside class="left-panel">
+            <div class="avatar-header">
+                <div class="logo">Aryan</div>
+                <div class="logo-sub">AI Assistant</div>
+            </div>
+
+            <div class="avatar-section">
+                <div class="avatar-container" id="avatarContainer">
+                    <div class="orbit-ring"></div>
+                    <div class="orbit-ring"></div>
+                    <div class="orbit-ring"></div>
+                    <div class="avatar-glow"></div>
+                    <div class="avatar-ring"></div>
+                    <img src="/static/aryan_avatar.png" alt="Aryan" class="avatar-image" id="avatarImage">
+                </div>
+                <div class="avatar-label" id="avatarLabel">Tap to start talking</div>
+                
+                <!-- Stop Button - Below Avatar -->
+                <button class="interrupt-btn" id="interruptBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="6" width="12" height="12" rx="2"/>
+                    </svg>
+                    Stop
+                </button>
+            </div>
+
+            <div class="status-section">
+                <span class="status-dot" id="statusIndicator"></span>
+                <span class="status-text" id="statusText">Ready</span>
+            </div>
+
+            <div class="quick-actions" id="quickActions">
+                <button class="quick-btn" onclick="askQuestion('Tell me about yourself')">About you</button>
+                <button class="quick-btn" onclick="askQuestion('What are your key skills?')">Your skills</button>
+                <button class="quick-btn" onclick="askQuestion('Describe your projects')">Projects</button>
+                <button class="quick-btn" onclick="askQuestion('What is your experience?')">Experience</button>
+                <button class="resume-btn" onclick="openResumeModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    View Resume
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Panel -->
+        <main class="right-panel">
+            <div class="chat-header">
+                <div class="chat-title">Conversation</div>
+                <div class="chat-subtitle">Ask me anything</div>
+            </div>
+
+            <div class="transcript-area" id="transcriptArea">
+                <div class="transcript-content">
+                    <span class="transcript-placeholder" id="transcriptPlaceholder">Click my avatar to start a conversation...</span>
+                    <span id="transcriptText"></span>
+                </div>
+            </div>
+
+            <div class="conversation" id="conversation">
+                <div class="welcome-message" id="welcomeMessage">
+                    <div class="welcome-title">Welcome</div>
+                    <div class="welcome-text">I'm Aryan's AI assistant. Feel free to ask me about his skills, experience, projects, or anything else. Just tap my avatar or type below.</div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input type="text" class="text-input" id="textInput" placeholder="Type your message..." autocomplete="off">
+                    <button class="send-btn" id="sendBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Resume Modal -->
+    <div class="modal-overlay" id="resumeModal" onclick="closeResumeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    Aryan's Resume
+                </div>
+                <div class="modal-actions">
+                    <a href="/resume/download" class="modal-btn download" download="Aryan_Resume.pdf">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </a>
+                    <button class="modal-btn close" onclick="closeResumeModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Close
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <iframe id="resumeFrame" src="" title="Resume"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Resume Modal Functions
+        function openResumeModal() {
+            const modal = document.getElementById('resumeModal');
+            const iframe = document.getElementById('resumeFrame');
+            iframe.src = '/resume/view';
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeResumeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById('resumeModal');
+            const iframe = document.getElementById('resumeFrame');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            // Clear iframe after animation
+            setTimeout(() => { iframe.src = ''; }, 300);
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeResumeModal();
+        });
+    </script>
+
+    <script>
+        const State = { IDLE: 'idle', LISTENING: 'listening', PROCESSING: 'processing', SPEAKING: 'speaking' };
+        let currentState = State.IDLE;
+        let recognition = null;
+        let synthesis = window.speechSynthesis;
+        let finalTranscript = '';
+        let interimTranscript = '';
+        let conversationMode = false;
+        let currentResponseDiv = null;
+        let abortController = null;
+        let currentRequestId = 0; // Track which request is valid
+
+        const avatarContainer = document.getElementById('avatarContainer');
+        const avatarLabel = document.getElementById('avatarLabel');
+        const transcriptArea = document.getElementById('transcriptArea');
+        const transcriptPlaceholder = document.getElementById('transcriptPlaceholder');
+        const transcriptText = document.getElementById('transcriptText');
+        const conversation = document.getElementById('conversation');
+        const quickActions = document.getElementById('quickActions');
+        const textInput = document.getElementById('textInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const interruptBtn = document.getElementById('interruptBtn');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        
+        let pendingUserMessage = null; // Track message that hasn't received a response yet
+
+        // Stop all speech/recognition when page is refreshed or closed
+        function stopAllSpeech() {
+            if (synthesis) {
+                synthesis.cancel();
+            }
+            if (recognition) {
+                try { recognition.abort(); } catch(e) {}
+            }
+            if (abortController) {
+                abortController.abort();
+            }
+        }
+
+        // Handle page refresh/close/navigate away
+        window.addEventListener('beforeunload', stopAllSpeech);
+        window.addEventListener('pagehide', stopAllSpeech);
+        window.addEventListener('unload', stopAllSpeech);
+        
+        // Also stop on visibility change (e.g., switching tabs)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopAllSpeech();
+            }
+        });
+
+        init();
+
+        async function init() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SR();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+                recognition.onresult = handleSpeechResult;
+                recognition.onend = handleSpeechEnd;
+                recognition.onerror = (e) => {
+                    if (e.error !== 'no-speech' && e.error !== 'aborted' && currentState === State.LISTENING) {
+                        setState(State.IDLE);
+                    }
+                };
+            }
+
+            avatarContainer.addEventListener('click', handleAvatarClick);
+            sendBtn.addEventListener('click', handleTextSend);
+            textInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleTextSend(); });
+            interruptBtn.addEventListener('click', (e) => { e.stopPropagation(); handleInterrupt(); });
+
+            document.getElementById('avatarImage').onerror = function() {
+                this.style.background = 'linear-gradient(135deg, var(--terracotta), var(--terracotta-light))';
+            };
+
+            try {
+                const res = await fetch('/init');
+                const data = await res.json();
+                if (data.success && currentState === State.IDLE) setState(State.IDLE);
+            } catch (e) {
+                statusText.textContent = 'Offline';
+            }
+
+            if (synthesis) {
+                synthesis.onvoiceschanged = () => synthesis.getVoices();
+                synthesis.getVoices();
+            }
+        }
+
+        function handleSpeechResult(event) {
+            let interim = '', final = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const text = event.results[i][0].transcript;
+                if (event.results[i].isFinal) final += text + ' ';
+                else interim += text;
+            }
+            finalTranscript += final;
+            interimTranscript = interim;
+            const display = (finalTranscript + interim).trim();
+            if (display) {
+                transcriptPlaceholder.classList.add('hidden');
+                transcriptText.innerHTML = finalTranscript + (interim ? `<span class="transcript-interim">${interim}</span>` : '');
+            }
+        }
+
+        function handleSpeechEnd() {
+            if (currentState === State.LISTENING) {
+                const text = (finalTranscript + interimTranscript).trim();
+                if (text) { transcriptText.textContent = text; processQuestion(text); }
+                else setState(State.IDLE);
+            }
+        }
+
+        function handleAvatarClick() {
+            if (currentState === State.IDLE) startListening();
+            else if (currentState === State.LISTENING) {
+                const text = (finalTranscript + interimTranscript).trim();
+                if (recognition) try { recognition.abort(); } catch(e) {}
+                if (text) { transcriptText.textContent = text; processQuestion(text); }
+                else setState(State.IDLE);
+            } else if (currentState === State.SPEAKING || currentState === State.PROCESSING) {
+                handleInterrupt();
+            }
+        }
+
+        function startListening() {
+            if (!recognition) { alert('Speech recognition not supported'); return; }
+            conversationMode = true;
+            finalTranscript = '';
+            interimTranscript = '';
+            transcriptText.textContent = '';
+            transcriptPlaceholder.textContent = 'Listening...';
+            transcriptPlaceholder.classList.remove('hidden');
+            setState(State.LISTENING);
+            try { recognition.start(); } catch (e) {}
+        }
+
+        function handleTextSend() {
+            const text = textInput.value.trim();
+            if (text && currentState === State.IDLE) {
+                textInput.value = '';
+                conversationMode = false;
+                transcriptPlaceholder.classList.add('hidden');
+                transcriptText.textContent = text;
+                processQuestion(text);
+            }
+        }
+
+        function askQuestion(question) {
+            if (currentState !== State.IDLE) return;
+            conversationMode = false;
+            transcriptPlaceholder.classList.add('hidden');
+            transcriptText.textContent = question;
+            processQuestion(question);
+        }
+
+        async function processQuestion(question) {
+            welcomeMessage?.remove();
+            setState(State.PROCESSING);
+            
+            // Increment request ID and store it for this request
+            currentRequestId++;
+            const thisRequestId = currentRequestId;
+            
+            // Store the question but don't add to history yet
+            pendingUserMessage = question;
+
+            abortController = new AbortController();
+
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                    signal: abortController.signal
+                });
+                const data = await res.json();
+
+                // Only proceed if this is still the active request
+                if (thisRequestId !== currentRequestId) return;
+                if (currentState !== State.PROCESSING) return;
+
+                if (data.type === 'complete') {
+                    // Only now add the question to history since we got a response
+                    addMessage('You', pendingUserMessage, true);
+                    pendingUserMessage = null;
+                    transcriptText.textContent = '';
+                    transcriptPlaceholder.classList.add('hidden');
+                    const el = addMessage('Aryan', '', false, true, data.metrics);
+                    speakResponse(data.response, el);
+                } else {
+                    addMessage('System', data.message || 'Something went wrong');
+                    setState(State.IDLE);
+                }
+            } catch (e) {
+                if (e.name === 'AbortError') {
+                    pendingUserMessage = null; // Clear pending on abort
+                    return;
+                }
+                // Only show error if this is still the active request
+                if (thisRequestId !== currentRequestId) return;
+                addMessage('System', 'Connection failed. Please try again.');
+                setState(State.IDLE);
+            }
+        }
+
+        function addMessage(speaker, content, isUser = false, streaming = false, meta = null) {
+            const msg = document.createElement('div');
+            msg.className = `message ${isUser ? 'user' : 'aryan'}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = isUser ? 'Y' : 'A';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+
+            const header = document.createElement('div');
+            header.className = 'message-header';
+
+            const name = document.createElement('span');
+            name.className = 'message-name';
+            name.textContent = speaker;
+            header.appendChild(name);
+
+            if (meta?.time) {
+                const time = document.createElement('span');
+                time.className = 'message-time';
+                time.textContent = `${meta.time}s`;
+                header.appendChild(time);
+            }
+
+            const text = document.createElement('div');
+            text.className = 'message-text';
+
+            bubble.appendChild(header);
+            bubble.appendChild(text);
+            msg.appendChild(avatar);
+            msg.appendChild(bubble);
+            conversation.appendChild(msg);
+            conversation.scrollTop = conversation.scrollHeight;
+
+            if (streaming) {
+                currentResponseDiv = text;
+                return text;
+            } else {
+                text.textContent = content;
+                return msg;
+            }
+        }
+
+        function speakResponse(text, streamEl) {
+            // Show full text immediately
+            if (streamEl) streamEl.textContent = text;
+            conversation.scrollTop = conversation.scrollHeight;
+            
+            if (!synthesis) { finishSpeaking(); return; }
+            synthesis.cancel();
+            setState(State.SPEAKING);
+
+            // Clean text for better speech: normalize punctuation and spacing
+            let cleanText = text
+                .replace(/\.\.\./g, ', ')           // Replace ellipsis with pause
+                .replace(/\s+/g, ' ')               // Normalize spaces
+                .replace(/([.!?])\s*/g, '$1 ')      // Ensure space after sentence endings
+                .trim();
+
+            const utt = new SpeechSynthesisUtterance(cleanText);
+            utt.rate = 0.9;    // Slightly slower for clarity
+            utt.pitch = 1.0;
+            utt.volume = 1.0;
+
+            const voices = synthesis.getVoices();
+            
+            // Find Google US English voice (most natural sounding)
+            let selectedVoice = voices.find(v => v.name === 'Google US English');
+            
+            // Fallback to any Google English voice
+            if (!selectedVoice) {
+                selectedVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google'));
+            }
+            
+            // Fallback to any English voice
+            if (!selectedVoice) {
+                selectedVoice = voices.find(v => v.lang.startsWith('en'));
+            }
+            
+            if (selectedVoice) {
+                utt.voice = selectedVoice;
+            }
+
+            utt.onend = () => { 
+                interruptBtn.classList.remove('visible');
+                finishSpeaking(); 
+            };
+            utt.onerror = () => { 
+                interruptBtn.classList.remove('visible');
+                finishSpeaking(); 
+            };
+            
+            // Chrome bug fix: long text can cause speech to stop
+            // Restart synthesis periodically to prevent freezing
+            const resumeInterval = setInterval(() => {
+                if (!synthesis.speaking) {
+                    clearInterval(resumeInterval);
+                } else {
+                    synthesis.pause();
+                    synthesis.resume();
+                }
+            }, 10000);
+            
+            utt.onend = () => {
+                clearInterval(resumeInterval);
+                interruptBtn.classList.remove('visible');
+                finishSpeaking();
+            };
+            
+            synthesis.speak(utt);
+        }
+
+        function finishSpeaking() {
+            if (conversationMode) setTimeout(startListening, 500);
+            else setState(State.IDLE);
+        }
+
+        function handleInterrupt() {
+            conversationMode = false;
+            
+            if (abortController) {
+                abortController.abort();
+                abortController = null;
+            }
+            
+            if (synthesis) synthesis.cancel();
+            if (recognition) try { recognition.abort(); } catch(e) {}
+            
+            if (currentState === State.PROCESSING) {
+                // Clear the pending question since no response was generated
+                pendingUserMessage = null;
+            }
+            
+            if (currentState === State.LISTENING) {
+                const text = (finalTranscript + interimTranscript).trim();
+                if (text) { 
+                    transcriptText.textContent = text; 
+                    processQuestion(text); 
+                    return;
+                }
+            }
+            
+            setState(State.IDLE);
+        }
+
+        function setState(newState) {
+            currentState = newState;
+            avatarContainer.className = 'avatar-container';
+            transcriptArea.className = 'transcript-area';
+            statusIndicator.className = 'status-dot';
+            interruptBtn.classList.remove('visible');
+
+            switch (newState) {
+                case State.IDLE:
+                    statusText.textContent = 'Ready';
+                    avatarLabel.textContent = 'Tap to start talking';
+                    transcriptPlaceholder.textContent = 'Click my avatar to start a conversation...';
+                    transcriptPlaceholder.classList.remove('hidden');
+                    break;
+                case State.LISTENING:
+                    avatarContainer.classList.add('listening');
+                    transcriptArea.classList.add('listening');
+                    statusIndicator.classList.add('listening');
+                    statusText.textContent = 'Listening';
+                    avatarLabel.textContent = 'Tap when done';
+                    interruptBtn.classList.add('visible');
+                    break;
+                case State.PROCESSING:
+                    avatarContainer.classList.add('processing');
+                    statusIndicator.classList.add('processing');
+                    statusText.textContent = 'Thinking';
+                    avatarLabel.textContent = 'Thinking...';
+                    transcriptPlaceholder.textContent = 'Let me think...';
+                    interruptBtn.classList.add('visible');
+                    break;
+                case State.SPEAKING:
+                    avatarContainer.classList.add('speaking');
+                    transcriptArea.classList.add('speaking');
+                    statusIndicator.classList.add('speaking');
+                    statusText.textContent = 'Speaking';
+                    avatarLabel.textContent = 'Tap to stop';
+                    interruptBtn.classList.add('visible');
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>
