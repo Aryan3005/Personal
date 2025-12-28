@@ -1,320 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Aryan – Personal AI Workspace</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-
-    body{
-      font-family: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
-      background: radial-gradient(circle at top,#1e1b4b 0%,#0f0f23 55%,#050a1a 100%);
-      color:#e5e9f0;
-      min-height:100vh;
-      display:flex;
-      justify-content:center;
-      padding:20px;
-    }
-
-    .frame{
-      width:100%;
-      max-width:1400px;
-      height:calc(100vh - 40px);
-      background:rgba(15,20,35,0.98);
-      border-radius:24px;
-      border:1px solid rgba(59,130,246,0.4);
-      box-shadow:0 25px 70px rgba(0,0,0,0.6);
-      display:grid;
-      grid-template-columns:320px 1.4fr;
-      overflow:hidden;
-    }
-
-    /* LEFT PANEL */
-    .sidebar{
-      background:linear-gradient(180deg,#1e293b 0%,#111827 60%,#0f172a 100%);
-      border-right:1px solid rgba(59,130,246,0.3);
-      padding:24px 20px;
-      display:flex;
-      flex-direction:column;
-      gap:20px;
-    }
-
-    .brand{
-      display:flex;
-      align-items:center;
-      gap:12px;
-    }
-    .brand-icon{
-      width:32px;height:32px;border-radius:10px;
-      background:linear-gradient(135deg,#3b82f6,#10b981);
-      display:flex;align-items:center;justify-content:center;
-      color:#ffffff;font-weight:700;font-size:16px;
-    }
-    .brand-title{
-      font-weight:600;font-size:1.15rem;color:#f8fafc;
-    }
-    .brand-sub{
-      font-size:.8rem;color:#94a3b8;
-    }
-
-    .avatar-card{
-      padding:20px 16px;
-      border-radius:20px;
-      background:linear-gradient(135deg,#1e3a8a20,#0ea5e920);
-      box-shadow:0 15px 35px rgba(30,58,138,0.4);
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      gap:12px;
-    }
-    .avatar-shell{
-      width:128px;height:128px;border-radius:50%;
-      overflow:hidden;
-      border:2px solid rgba(59,130,246,0.7);
-      box-shadow:0 0 25px rgba(59,130,246,0.4);
-      background:#0f172a;
-      cursor:pointer;
-      transition:all 0.2s;
-    }
-    .avatar-shell:hover{box-shadow:0 0 35px rgba(59,130,246,0.6);}
-    .avatar-shell img{
-      width:100%;height:100%;object-fit:cover;
-    }
-    .avatar-caption{
-      font-size:.88rem;color:#cbd5e1;text-align:center;
-      line-height:1.4;
-    }
-    .status-row{
-      display:flex;align-items:center;gap:8px;
-      font-size:.8rem;color:#94a3b8;
-    }
-    .status-dot{
-      width:10px;height:10px;border-radius:50%;
-      background:#10b981;box-shadow:0 0 12px rgba(16,185,129,0.6);
-    }
-
-    .section-label{
-      font-size:.82rem;
-      text-transform:uppercase;
-      letter-spacing:.1em;
-      color:#94a3b8;
-      margin-bottom:8px;
-    }
-    .chip-group{
-      display:flex;flex-direction:column;gap:10px;
-    }
-    .chip{
-      border-radius:14px;
-      padding:12px 16px;
-      border:1px solid rgba(75,85,99,0.4);
-      background:rgba(30,41,59,0.8);
-      color:#e5e9f0;
-      font-size:.9rem;
-      display:flex;justify-content:space-between;align-items:center;
-      cursor:pointer;
-      transition:all .2s;
-      box-shadow:0 4px 12px rgba(0,0,0,0.2);
-    }
-    .chip:hover{
-      background:rgba(59,130,246,0.15);
-      border-color:#3b82f6;
-      transform:translateY(-2px);
-      box-shadow:0 8px 25px rgba(59,130,246,0.3);
-    }
-    .chip span.hint{font-size:.78rem;color:#60a5fa;}
-
-    .portfolio-btn{
-      margin-top:12px;
-      border-radius:16px;
-      padding:14px 18px;
-      background:linear-gradient(135deg,#8b5cf6,#ec4899);
-      color:#ffffff;
-      font-size:.95rem;
-      font-weight:500;
-      border:none;
-      cursor:pointer;
-      display:flex;align-items:center;justify-content:center;
-      gap:10px;
-      transition:all .3s;
-      box-shadow:0 8px 25px rgba(139,92,246,0.4);
-      text-decoration:none;
-    }
-    .portfolio-btn:hover{
-      transform:translateY(-3px) scale(1.02);
-      box-shadow:0 15px 35px rgba(139,92,246,0.6);
-    }
-    .portfolio-btn::after{
-      content:"↗";
-      font-size:1.1em;
-    }
-
-    /* RIGHT PANEL - FIXED LAYOUT */
-   .main{
-  display:flex;
-  flex-direction:column;
-  padding:28px 32px;
-  background:linear-gradient(to bottom,#0f172a 0%,#111827 100%);
-  min-height:0;         /* ✅ Allows flex children to shrink */
-}
-
-    
-    .topbar{
-      display:flex;justify-content:space-between;align-items:center;
-      padding-bottom:16px;
-      border-bottom:1px solid rgba(148,163,184,0.2);
-      margin-bottom:20px;
-    }
-    .top-title{font-weight:600;color:#f8fafc;font-size:1.25rem;}
-    .top-sub{font-size:.85rem;color:#94a3b8;}
-
-    /* FIXED CONSOLE */
-    .chat-container{
-      flex:1;
-      display:flex;
-      flex-direction:column;
-      height:100%;
-    }
-    .console{
-      flex:1;
-      background:rgba(17,24,39,0.9);
-      border-radius:24px;
-      padding:24px 24px 100px;
-      overflow-y:auto;
-      box-shadow:inset 0 0 0 1px rgba(59,130,246,0.3);
-      position:relative;
-      scrollbar-width:thin;
-      scrollbar-color:rgba(59,130,246,0.5) transparent;
-    }
-    .console::-webkit-scrollbar{width:6px;}
-    .console::-webkit-scrollbar-track{opacity:0;}
-    .console::-webkit-scrollbar-thumb{
-      background:rgba(59,130,246,0.5);border-radius:3px;
-    }
-    .console::-webkit-scrollbar-thumb:hover{background:rgba(59,130,246,0.8);}
-    
-    .console::before{
-      content:"";
-      position:absolute;inset:0;
-      background-image:linear-gradient(rgba(148,163,184,0.08) 1px,transparent 1px),
-                        linear-gradient(90deg,rgba(148,163,184,0.08) 1px,transparent 1px);
-      background-size:24px 24px;
-      opacity:0.5;
-      pointer-events:none;
-    }
-
-    .line{
-      position:relative;
-      margin-bottom:14px;
-      padding:16px 20px;
-      border-radius:18px;
-      background:rgba(30,41,59,0.9);
-      color:#f8fafc;
-      font-size:.95rem;
-      box-shadow:0 4px 16px rgba(0,0,0,0.3);
-    }
-    .line.user{border-left:4px solid #3b82f6;}
-    .line.aryan{border-left:4px solid #10b981;}
-    .label{
-      font-size:.78rem;color:#94a3b8;
-      margin-bottom:6px;
-      letter-spacing:.1em;
-      text-transform:uppercase;
-      font-weight:500;
-    }
-    .sources{
-      font-size:.75rem;color:#94a3b8;margin-top:8px;
-      font-family:inherit;
-    }
-
-    .input-row{
-      display:flex;
-      gap:14px;
-      align-items:center;
-      padding:16px 0;
-      margin-bottom:12px;
-    }
-    .input-shell{
-      flex:1;
-      display:flex;
-      align-items:center;
-      gap:12px;
-      padding:16px 20px;
-      border-radius:20px;
-      background:rgba(30,41,59,0.9);
-      box-shadow:0 6px 20px rgba(0,0,0,0.4);
-      border:1px solid rgba(59,130,246,0.3);
-    }
-    .input-shell input{
-      flex:1;
-      border:none;
-      background:transparent;
-      outline:none;
-      color:#f8fafc;
-      font-size:.98rem;
-    }
-    .input-shell input::placeholder{color:#94a3b8}
-
-    .micBtn{
-      width:40px;height:40px;border-radius:50%;border:none;
-      background:linear-gradient(135deg,#f59e0b,#ef4444);
-      display:flex;align-items:center;justify-content:center;
-      color:#ffffff;
-      font-size:16px;
-      cursor:pointer;
-      box-shadow:0 4px 15px rgba(245,158,11,0.4);
-      transition:all .2s;
-    }
-    .micBtn:hover{
-      transform:translateY(-2px) scale(1.05);
-      box-shadow:0 8px 25px rgba(245,158,11,0.6);
-    }
-
-    .send-btn{
-      width:48px;height:48px;border-radius:20px;border:none;
-      background:linear-gradient(135deg,#10b981,#059669);
-      display:flex;align-items:center;justify-content:center;
-      color:#ffffff;
-      font-size:20px;
-      cursor:pointer;
-      box-shadow:0 6px 20px rgba(16,185,129,0.4);
-      transition:all .2s;
-    }
-    .send-btn:hover{
-      transform:translateY(-2px) scale(1.03);
-      box-shadow:0 10px 30px rgba(16,185,129,0.6);
-    }
-
-    .toggle-row{
-      font-size:.85rem;color:#94a3b8;
-      display:flex;align-items:center;gap:10px;
-    }
-    .toggle-row input{accent-color:#10b981;width:18px;height:18px;}
-
-    @media(max-width:980px){
-      .frame{grid-template-columns:1fr;height:auto;}
-      .sidebar{display:none;}
-      body{padding:16px;}
-      .main{height:auto;padding:20px;}
-    }
-  </style>
-</head>
-<body>
-  <div class="frame">
-    <!-- LEFT -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">AG</div>
-        <div class="brand-title">Aryan</div>
-        <div class="brand-sub">CS Student • London</div>
-      </div>
-
-      <div class="avatar-card">
-        <div class="avatar-shell" onclick="presetAsk('Tell me about yourself.')">
-          <img src="/static/aryan_avatar.png" alt="Aryan">
-        </div><!DOCTYPE html>
-<html lang="en">
-<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1443,602 +1129,379 @@
     </div>
 
     <script>
-        // Resume Modal Functions
-        function openResumeModal() {
-            const modal = document.getElementById('resumeModal');
-            const iframe = document.getElementById('resumeFrame');
-            iframe.src = '/resume/view';
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
+  // Resume Modal Functions
+  function openResumeModal() {
+    const modal = document.getElementById('resumeModal');
+    const iframe = document.getElementById('resumeFrame');
+    iframe.src = '/resume/view';
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
 
-        function closeResumeModal(event) {
-            if (event && event.target !== event.currentTarget) return;
-            const modal = document.getElementById('resumeModal');
-            const iframe = document.getElementById('resumeFrame');
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-            // Clear iframe after animation
-            setTimeout(() => { iframe.src = ''; }, 300);
-        }
+  function closeResumeModal(event) {
+    if (event && event.target !== event.currentTarget) return;
+    const modal = document.getElementById('resumeModal');
+    const iframe = document.getElementById('resumeFrame');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+    setTimeout(() => { iframe.src = ''; }, 300);
+  }
 
-        // Close on Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeResumeModal();
-        });
-    </script>
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeResumeModal();
+  });
+</script>
 
-    <script>
-        const State = { IDLE: 'idle', LISTENING: 'listening', PROCESSING: 'processing', SPEAKING: 'speaking' };
-        let currentState = State.IDLE;
-        let recognition = null;
-        let synthesis = window.speechSynthesis;
-        let finalTranscript = '';
-        let interimTranscript = '';
-        let conversationMode = false;
-        let currentResponseDiv = null;
-        let abortController = null;
-        let currentRequestId = 0; // Track which request is valid
+<script>
+  const State = { IDLE: 'idle', LISTENING: 'listening', PROCESSING: 'processing', SPEAKING: 'speaking' };
+  let currentState = State.IDLE;
+  let recognition = null;
+  let synthesis = window.speechSynthesis;
+  let finalTranscript = '';
+  let interimTranscript = '';
+  let conversationMode = false;
+  let currentResponseDiv = null;
+  let abortController = null;
+  let currentRequestId = 0;
 
-        const avatarContainer = document.getElementById('avatarContainer');
-        const avatarLabel = document.getElementById('avatarLabel');
-        const transcriptArea = document.getElementById('transcriptArea');
-        const transcriptPlaceholder = document.getElementById('transcriptPlaceholder');
-        const transcriptText = document.getElementById('transcriptText');
-        const conversation = document.getElementById('conversation');
-        const quickActions = document.getElementById('quickActions');
-        const textInput = document.getElementById('textInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const interruptBtn = document.getElementById('interruptBtn');
-        const statusIndicator = document.getElementById('statusIndicator');
-        const statusText = document.getElementById('statusText');
-        const welcomeMessage = document.getElementById('welcomeMessage');
-        
-        let pendingUserMessage = null; // Track message that hasn't received a response yet
+  const avatarContainer = document.getElementById('avatarContainer');
+  const avatarLabel = document.getElementById('avatarLabel');
+  const transcriptArea = document.getElementById('transcriptArea');
+  const transcriptPlaceholder = document.getElementById('transcriptPlaceholder');
+  const transcriptText = document.getElementById('transcriptText');
+  const conversation = document.getElementById('conversation');
+  const quickActions = document.getElementById('quickActions');
+  const textInput = document.getElementById('textInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const interruptBtn = document.getElementById('interruptBtn');
+  const statusIndicator = document.getElementById('statusIndicator');
+  const statusText = document.getElementById('statusText');
+  const welcomeMessage = document.getElementById('welcomeMessage');
 
-        // Stop all speech/recognition when page is refreshed or closed
-        function stopAllSpeech() {
-            if (synthesis) {
-                synthesis.cancel();
-            }
-            if (recognition) {
-                try { recognition.abort(); } catch(e) {}
-            }
-            if (abortController) {
-                abortController.abort();
-            }
-        }
+  let pendingUserMessage = null;
 
-        // Handle page refresh/close/navigate away
-        window.addEventListener('beforeunload', stopAllSpeech);
-        window.addEventListener('pagehide', stopAllSpeech);
-        window.addEventListener('unload', stopAllSpeech);
-        
-        // Also stop on visibility change (e.g., switching tabs)
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                stopAllSpeech();
-            }
-        });
+  function stopAllSpeech() {
+    if (synthesis) synthesis.cancel();
+    if (recognition) { try { recognition.abort(); } catch(e) {} }
+    if (abortController) abortController.abort();
+  }
 
-        init();
+  window.addEventListener('beforeunload', stopAllSpeech);
+  window.addEventListener('pagehide', stopAllSpeech);
+  window.addEventListener('unload', stopAllSpeech);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAllSpeech();
+  });
 
-        async function init() {
-            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-                recognition = new SR();
-                recognition.continuous = true;
-                recognition.interimResults = true;
-                recognition.lang = 'en-US';
-                recognition.onresult = handleSpeechResult;
-                recognition.onend = handleSpeechEnd;
-                recognition.onerror = (e) => {
-                    if (e.error !== 'no-speech' && e.error !== 'aborted' && currentState === State.LISTENING) {
-                        setState(State.IDLE);
-                    }
-                };
-            }
+  init();
 
-            avatarContainer.addEventListener('click', handleAvatarClick);
-            sendBtn.addEventListener('click', handleTextSend);
-            textInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleTextSend(); });
-            interruptBtn.addEventListener('click', (e) => { e.stopPropagation(); handleInterrupt(); });
-
-            document.getElementById('avatarImage').onerror = function() {
-                this.style.background = 'linear-gradient(135deg, var(--terracotta), var(--terracotta-light))';
-            };
-
-            try {
-                const res = await fetch('/init');
-                const data = await res.json();
-                if (data.success && currentState === State.IDLE) setState(State.IDLE);
-            } catch (e) {
-                statusText.textContent = 'Offline';
-            }
-
-            if (synthesis) {
-                synthesis.onvoiceschanged = () => synthesis.getVoices();
-                synthesis.getVoices();
-            }
-        }
-
-        function handleSpeechResult(event) {
-            let interim = '', final = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                const text = event.results[i][0].transcript;
-                if (event.results[i].isFinal) final += text + ' ';
-                else interim += text;
-            }
-            finalTranscript += final;
-            interimTranscript = interim;
-            const display = (finalTranscript + interim).trim();
-            if (display) {
-                transcriptPlaceholder.classList.add('hidden');
-                transcriptText.innerHTML = finalTranscript + (interim ? `<span class="transcript-interim">${interim}</span>` : '');
-            }
-        }
-
-        function handleSpeechEnd() {
-            if (currentState === State.LISTENING) {
-                const text = (finalTranscript + interimTranscript).trim();
-                if (text) { transcriptText.textContent = text; processQuestion(text); }
-                else setState(State.IDLE);
-            }
-        }
-
-        function handleAvatarClick() {
-            if (currentState === State.IDLE) startListening();
-            else if (currentState === State.LISTENING) {
-                const text = (finalTranscript + interimTranscript).trim();
-                if (recognition) try { recognition.abort(); } catch(e) {}
-                if (text) { transcriptText.textContent = text; processQuestion(text); }
-                else setState(State.IDLE);
-            } else if (currentState === State.SPEAKING || currentState === State.PROCESSING) {
-                handleInterrupt();
-            }
-        }
-
-        function startListening() {
-            if (!recognition) { alert('Speech recognition not supported'); return; }
-            conversationMode = true;
-            finalTranscript = '';
-            interimTranscript = '';
-            transcriptText.textContent = '';
-            transcriptPlaceholder.textContent = 'Listening...';
-            transcriptPlaceholder.classList.remove('hidden');
-            setState(State.LISTENING);
-            try { recognition.start(); } catch (e) {}
-        }
-
-        function handleTextSend() {
-            const text = textInput.value.trim();
-            if (text && currentState === State.IDLE) {
-                textInput.value = '';
-                conversationMode = false;
-                transcriptPlaceholder.classList.add('hidden');
-                transcriptText.textContent = text;
-                processQuestion(text);
-            }
-        }
-
-        function askQuestion(question) {
-            if (currentState !== State.IDLE) return;
-            conversationMode = false;
-            transcriptPlaceholder.classList.add('hidden');
-            transcriptText.textContent = question;
-            processQuestion(question);
-        }
-
-        async function processQuestion(question) {
-            welcomeMessage?.remove();
-            setState(State.PROCESSING);
-            
-            // Increment request ID and store it for this request
-            currentRequestId++;
-            const thisRequestId = currentRequestId;
-            
-            // Store the question but don't add to history yet
-            pendingUserMessage = question;
-
-            abortController = new AbortController();
-
-            try {
-                const res = await fetch('/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ question }),
-                    signal: abortController.signal
-                });
-                const data = await res.json();
-
-                // Only proceed if this is still the active request
-                if (thisRequestId !== currentRequestId) return;
-                if (currentState !== State.PROCESSING) return;
-
-                if (data.type === 'complete') {
-                    // Only now add the question to history since we got a response
-                    addMessage('You', pendingUserMessage, true);
-                    pendingUserMessage = null;
-                    transcriptText.textContent = '';
-                    transcriptPlaceholder.classList.add('hidden');
-                    const el = addMessage('Aryan', '', false, true, data.metrics);
-                    speakResponse(data.response, el);
-                } else {
-                    addMessage('System', data.message || 'Something went wrong');
-                    setState(State.IDLE);
-                }
-            } catch (e) {
-                if (e.name === 'AbortError') {
-                    pendingUserMessage = null; // Clear pending on abort
-                    return;
-                }
-                // Only show error if this is still the active request
-                if (thisRequestId !== currentRequestId) return;
-                addMessage('System', 'Connection failed. Please try again.');
-                setState(State.IDLE);
-            }
-        }
-
-        function addMessage(speaker, content, isUser = false, streaming = false, meta = null) {
-            const msg = document.createElement('div');
-            msg.className = `message ${isUser ? 'user' : 'aryan'}`;
-
-            const avatar = document.createElement('div');
-            avatar.className = 'message-avatar';
-            avatar.textContent = isUser ? 'Y' : 'A';
-
-            const bubble = document.createElement('div');
-            bubble.className = 'message-bubble';
-
-            const header = document.createElement('div');
-            header.className = 'message-header';
-
-            const name = document.createElement('span');
-            name.className = 'message-name';
-            name.textContent = speaker;
-            header.appendChild(name);
-
-            if (meta?.time) {
-                const time = document.createElement('span');
-                time.className = 'message-time';
-                time.textContent = `${meta.time}s`;
-                header.appendChild(time);
-            }
-
-            const text = document.createElement('div');
-            text.className = 'message-text';
-
-            bubble.appendChild(header);
-            bubble.appendChild(text);
-            msg.appendChild(avatar);
-            msg.appendChild(bubble);
-            conversation.appendChild(msg);
-            conversation.scrollTop = conversation.scrollHeight;
-
-            if (streaming) {
-                currentResponseDiv = text;
-                return text;
-            } else {
-                text.textContent = content;
-                return msg;
-            }
-        }
-
-        function speakResponse(text, streamEl) {
-            // Show full text immediately
-            if (streamEl) streamEl.textContent = text;
-            conversation.scrollTop = conversation.scrollHeight;
-            
-            if (!synthesis) { finishSpeaking(); return; }
-            synthesis.cancel();
-            setState(State.SPEAKING);
-
-            // Clean text for better speech: normalize punctuation and spacing
-            let cleanText = text
-                .replace(/\.\.\./g, ', ')           // Replace ellipsis with pause
-                .replace(/\s+/g, ' ')               // Normalize spaces
-                .replace(/([.!?])\s*/g, '$1 ')      // Ensure space after sentence endings
-                .trim();
-
-            const utt = new SpeechSynthesisUtterance(cleanText);
-            utt.rate = 0.9;    // Slightly slower for clarity
-            utt.pitch = 1.0;
-            utt.volume = 1.0;
-
-            const voices = synthesis.getVoices();
-            
-            // Find Google US English voice (most natural sounding)
-            let selectedVoice = voices.find(v => v.name === 'Google US English');
-            
-            // Fallback to any Google English voice
-            if (!selectedVoice) {
-                selectedVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google'));
-            }
-            
-            // Fallback to any English voice
-            if (!selectedVoice) {
-                selectedVoice = voices.find(v => v.lang.startsWith('en'));
-            }
-            
-            if (selectedVoice) {
-                utt.voice = selectedVoice;
-            }
-
-            utt.onend = () => { 
-                interruptBtn.classList.remove('visible');
-                finishSpeaking(); 
-            };
-            utt.onerror = () => { 
-                interruptBtn.classList.remove('visible');
-                finishSpeaking(); 
-            };
-            
-            // Chrome bug fix: long text can cause speech to stop
-            // Restart synthesis periodically to prevent freezing
-            const resumeInterval = setInterval(() => {
-                if (!synthesis.speaking) {
-                    clearInterval(resumeInterval);
-                } else {
-                    synthesis.pause();
-                    synthesis.resume();
-                }
-            }, 10000);
-            
-            utt.onend = () => {
-                clearInterval(resumeInterval);
-                interruptBtn.classList.remove('visible');
-                finishSpeaking();
-            };
-            
-            synthesis.speak(utt);
-        }
-
-        function finishSpeaking() {
-            if (conversationMode) setTimeout(startListening, 500);
-            else setState(State.IDLE);
-        }
-
-        function handleInterrupt() {
-            conversationMode = false;
-            
-            if (abortController) {
-                abortController.abort();
-                abortController = null;
-            }
-            
-            if (synthesis) synthesis.cancel();
-            if (recognition) try { recognition.abort(); } catch(e) {}
-            
-            if (currentState === State.PROCESSING) {
-                // Clear the pending question since no response was generated
-                pendingUserMessage = null;
-            }
-            
-            if (currentState === State.LISTENING) {
-                const text = (finalTranscript + interimTranscript).trim();
-                if (text) { 
-                    transcriptText.textContent = text; 
-                    processQuestion(text); 
-                    return;
-                }
-            }
-            
-            setState(State.IDLE);
-        }
-
-        function setState(newState) {
-            currentState = newState;
-            avatarContainer.className = 'avatar-container';
-            transcriptArea.className = 'transcript-area';
-            statusIndicator.className = 'status-dot';
-            interruptBtn.classList.remove('visible');
-
-            switch (newState) {
-                case State.IDLE:
-                    statusText.textContent = 'Ready';
-                    avatarLabel.textContent = 'Tap to start talking';
-                    transcriptPlaceholder.textContent = 'Click my avatar to start a conversation...';
-                    transcriptPlaceholder.classList.remove('hidden');
-                    break;
-                case State.LISTENING:
-                    avatarContainer.classList.add('listening');
-                    transcriptArea.classList.add('listening');
-                    statusIndicator.classList.add('listening');
-                    statusText.textContent = 'Listening';
-                    avatarLabel.textContent = 'Tap when done';
-                    interruptBtn.classList.add('visible');
-                    break;
-                case State.PROCESSING:
-                    avatarContainer.classList.add('processing');
-                    statusIndicator.classList.add('processing');
-                    statusText.textContent = 'Thinking';
-                    avatarLabel.textContent = 'Thinking...';
-                    transcriptPlaceholder.textContent = 'Let me think...';
-                    interruptBtn.classList.add('visible');
-                    break;
-                case State.SPEAKING:
-                    avatarContainer.classList.add('speaking');
-                    transcriptArea.classList.add('speaking');
-                    statusIndicator.classList.add('speaking');
-                    statusText.textContent = 'Speaking';
-                    avatarLabel.textContent = 'Tap to stop';
-                    interruptBtn.classList.add('visible');
-                    break;
-            }
-        }
-    </script>
-</body>
-</html>
-
-        <div class="avatar-caption">Ask about my background and experience</div>
-        <div class="status-row">
-          <div class="status-dot"></div>
-          <span>Online</span>
-        </div>
-      </div>
-
-      <div class="section-label">Quick Access</div>
-      <div class="chip-group">
-        <button class="chip" onclick="presetAsk('Tell me about yourself.')">
-          <span>About you</span><span class="hint">overview</span>
-        </button>
-        <button class="chip" onclick="presetAsk('What are your technical skills?')">
-          <span>Your skills</span><span class="hint">tech stack</span>
-        </button>
-        <button class="chip" onclick="presetAsk('What projects have you worked on?')">
-          <span>Projects</span><span class="hint">portfolio</span>
-        </button>
-        <button class="chip" onclick="presetAsk('Tell me about your work experience.')">
-          <span>Experience</span><span class="hint">timeline</span>
-        </button>
-      </div>
-        <a href="portfolio.html" target="_blank" rel="noopener noreferrer" class="portfolio-btn">
-          View Portfolio
-        </a>
-
-    </aside>
-
-    <!-- RIGHT -->
-    <main class="main">
-      <div class="topbar">
-        <div class="top-title">AI Console</div>
-        <div class="top-sub">Professional responses about Aryan Gupta</div>
-      </div>
-
-      <div class="chat-container">
-        <div id="conversation" class="console">
-          <div class="line aryan">
-            <div class="label">ARYAN</div>
-            <div>Hi, I'm Aryan. Click any shortcut or ask me about my skills, projects, experience, or university work.</div>
-          </div>
-        </div>
-
-        <div class="input-row">
-          <div class="input-shell">
-            <button type="button" class="micBtn" id="micBtn">🎙</button>
-            <input id="inputBox" placeholder="Ask about skills, projects, experience...">
-          </div>
-          <button class="send-btn" onclick="sendMessage()">➤</button>
-        </div>
-      </div>
-
-      <div class="toggle-row">
-        <label><input type="checkbox" id="voiceToggle" checked> Voice responses</label>
-      </div>
-    </main>
-  </div>
-
-  <script>
-    const convo = document.getElementById('conversation');
-    const inputBox = document.getElementById('inputBox');
-
-    function addLine(text, role, sources){
-      const line = document.createElement('div');
-      line.className = 'line ' + role;
-      
-      const label = document.createElement('div');
-      label.className = 'label';
-      label.textContent = role === 'user' ? 'YOU' : 'ARYAN';
-      
-      const body = document.createElement('div');
-      body.textContent = text;
-      
-      line.appendChild(label);
-      line.appendChild(body);
-      
-      if (role === 'aryan' && sources && sources.length){
-        const s = document.createElement('div');
-        s.className = 'sources';
-        s.textContent = 'sources: ' + sources.join(', ');
-        line.appendChild(s);
-      }
-      
-      convo.appendChild(line);
-      
-      // PERFECT SCROLL LOGIC
-      const isAtBottom = convo.scrollTop + convo.clientHeight >= convo.scrollHeight - 100;
-      if (isAtBottom) {
-        setTimeout(() => {
-          convo.scrollTop = convo.scrollHeight;
-        }, 50);
-      }
-    }
-
-    function speak(text){
-      try{
-        if (!('speechSynthesis' in window)) return;
-        if (!document.getElementById('voiceToggle').checked) return;
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-GB';
-        u.rate = 1.0;
-        u.pitch = 1.0;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }catch(e){console.error(e);}
-    }
-
-    async function sendMessage(){
-      const text = inputBox.value.trim();
-      if (!text) return;
-      
-      addLine(text, 'user');
-      inputBox.value = '';
-
-      const thinking = document.createElement('div');
-      thinking.className = 'line aryan';
-      thinking.innerHTML = '<div class="label">ARYAN</div><div>Processing...</div>';
-      convo.appendChild(thinking);
-      convo.scrollTop = convo.scrollHeight;
-
-      try{
-        const res = await fetch('https://aryan-ai-xxxxx.a.run.app/api/rag', {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({query:text})
-        });
-        const data = await res.json();
-        convo.removeChild(thinking);
-        addLine(data.response || 'No answer.', 'aryan', data.sources || []);
-        speak(data.response || '');
-      }catch(err){
-        convo.removeChild(thinking);
-        addLine('Error contacting backend.', 'aryan');
-      }
-    }
-
-    function presetAsk(text){
-      inputBox.value = text;
-      sendMessage();
-    }
-
-    let recognizer;
-    function initSpeech(){
+  async function init() {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return null;
-      const r = new SR();
-      r.lang = 'en-GB';
-      r.interimResults = false;
-      r.maxAlternatives = 1;
-      return r;
+      recognition = new SR();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+      recognition.onresult = handleSpeechResult;
+      recognition.onend = handleSpeechEnd;
+      recognition.onerror = (e) => {
+        if (e.error !== 'no-speech' && e.error !== 'aborted' && currentState === State.LISTENING) {
+          setState(State.IDLE);
+        }
+      };
     }
-    
-    document.getElementById('micBtn').addEventListener('click',()=>{
-      if (!recognizer) recognizer = initSpeech();
-      if (!recognizer){
-        alert('Speech recognition not supported.');
+
+    avatarContainer.addEventListener('click', handleAvatarClick);
+    sendBtn.addEventListener('click', handleTextSend);
+    textInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleTextSend(); });
+    interruptBtn.addEventListener('click', (e) => { e.stopPropagation(); handleInterrupt(); });
+
+    document.getElementById('avatarImage').onerror = function() {
+      this.style.background = 'linear-gradient(135deg, var(--terracotta), var(--terracotta-light))';
+    };
+
+    try {
+      const res = await fetch('/init');
+      const data = await res.json();
+      if (data.success && currentState === State.IDLE) setState(State.IDLE);
+    } catch (e) {
+      statusText.textContent = 'Offline';
+    }
+
+    if (synthesis) {
+      synthesis.onvoiceschanged = () => synthesis.getVoices();
+      synthesis.getVoices();
+    }
+  }
+
+  function handleSpeechResult(event) {
+    let interim = '', final = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript;
+      if (event.results[i].isFinal) final += text + ' ';
+      else interim += text;
+    }
+    finalTranscript += final;
+    interimTranscript = interim;
+    const display = (finalTranscript + interim).trim();
+    if (display) {
+      transcriptPlaceholder.classList.add('hidden');
+      transcriptText.innerHTML =
+        finalTranscript + (interim ? `<span class="transcript-interim">${interim}</span>` : '');
+    }
+  }
+
+  function handleSpeechEnd() {
+    if (currentState === State.LISTENING) {
+      const text = (finalTranscript + interimTranscript).trim();
+      if (text) { transcriptText.textContent = text; processQuestion(text); }
+      else setState(State.IDLE);
+    }
+  }
+
+  function handleAvatarClick() {
+    if (currentState === State.IDLE) startListening();
+    else if (currentState === State.LISTENING) {
+      const text = (finalTranscript + interimTranscript).trim();
+      if (recognition) try { recognition.abort(); } catch(e) {}
+      if (text) { transcriptText.textContent = text; processQuestion(text); }
+      else setState(State.IDLE);
+    } else if (currentState === State.SPEAKING || currentState === State.PROCESSING) {
+      handleInterrupt();
+    }
+  }
+
+  function startListening() {
+    if (!recognition) { alert('Speech recognition not supported'); return; }
+    conversationMode = true;
+    finalTranscript = '';
+    interimTranscript = '';
+    transcriptText.textContent = '';
+    transcriptPlaceholder.textContent = 'Listening...';
+    transcriptPlaceholder.classList.remove('hidden');
+    setState(State.LISTENING);
+    try { recognition.start(); } catch (e) {}
+  }
+
+  function handleTextSend() {
+    const text = textInput.value.trim();
+    if (text && currentState === State.IDLE) {
+      textInput.value = '';
+      conversationMode = false;
+      transcriptPlaceholder.classList.add('hidden');
+      transcriptText.textContent = text;
+      processQuestion(text);
+    }
+  }
+
+  function askQuestion(question) {
+    if (currentState !== State.IDLE) return;
+    conversationMode = false;
+    transcriptPlaceholder.classList.add('hidden');
+    transcriptText.textContent = question;
+    processQuestion(question);
+  }
+
+  async function processQuestion(question) {
+    welcomeMessage?.remove();
+    setState(State.PROCESSING);
+
+    currentRequestId++;
+    const thisRequestId = currentRequestId;
+    pendingUserMessage = question;
+
+    abortController = new AbortController();
+
+    try {
+      const res = await fetch('/api/rag', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: question }),
+        signal: abortController.signal
+      });
+
+      const data = await res.json();
+
+      if (thisRequestId !== currentRequestId) return;
+      if (currentState !== State.PROCESSING) return;
+
+      addMessage('You', pendingUserMessage, true);
+      pendingUserMessage = null;
+      transcriptText.textContent = '';
+      transcriptPlaceholder.classList.add('hidden');
+
+      const el = addMessage('Aryan', '', false, true);
+      speakResponse(data.response || 'No answer.', el);
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        pendingUserMessage = null;
         return;
       }
-      recognizer.onresult=(e)=>{
-        const text = e.results[0][0].transcript;
-        inputBox.value = text;
-        sendMessage();
-      };
-      recognizer.start();
-    });
+      if (thisRequestId !== currentRequestId) return;
+      addMessage('System', 'Connection failed. Please try again.');
+      setState(State.IDLE);
+    }
+  }
 
-    inputBox.addEventListener('keypress',e=>{
-      if (e.key === 'Enter') sendMessage();
-    });
-  </script>
+  function addMessage(speaker, content, isUser = false, streaming = false, meta = null) {
+    const msg = document.createElement('div');
+    msg.className = `message ${isUser ? 'user' : 'aryan'}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = isUser ? 'Y' : 'A';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+
+    const header = document.createElement('div');
+    header.className = 'message-header';
+
+    const name = document.createElement('span');
+    name.className = 'message-name';
+    name.textContent = speaker;
+    header.appendChild(name);
+
+    if (meta?.time) {
+      const time = document.createElement('span');
+      time.className = 'message-time';
+      time.textContent = `${meta.time}s`;
+      header.appendChild(time);
+    }
+
+    const text = document.createElement('div');
+    text.className = 'message-text';
+
+    bubble.appendChild(header);
+    bubble.appendChild(text);
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    conversation.appendChild(msg);
+    conversation.scrollTop = conversation.scrollHeight;
+
+    if (streaming) {
+      currentResponseDiv = text;
+      return text;
+    } else {
+      text.textContent = content;
+      return msg;
+    }
+  }
+
+  function speakResponse(text, streamEl) {
+    if (streamEl) streamEl.textContent = text;
+    conversation.scrollTop = conversation.scrollHeight;
+
+    if (!synthesis) { finishSpeaking(); return; }
+    synthesis.cancel();
+    setState(State.SPEAKING);
+
+    let cleanText = text
+      .replace(/\.\.\./g, ', ')
+      .replace(/\s+/g, ' ')
+      .replace(/([.!?])\s*/g, '$1 ')
+      .trim();
+
+    const utt = new SpeechSynthesisUtterance(cleanText);
+    utt.rate = 0.9;
+    utt.pitch = 1.0;
+    utt.volume = 1.0;
+
+    const voices = synthesis.getVoices();
+    let selectedVoice = voices.find(v => v.name === 'Google US English')
+      || voices.find(v => v.lang.startsWith('en') && v.name.includes('Google'))
+      || voices.find(v => v.lang.startsWith('en'));
+    if (selectedVoice) utt.voice = selectedVoice;
+
+    const resumeInterval = setInterval(() => {
+      if (!synthesis.speaking) clearInterval(resumeInterval);
+      else { synthesis.pause(); synthesis.resume(); }
+    }, 10000);
+
+    utt.onend = () => {
+      clearInterval(resumeInterval);
+      interruptBtn.classList.remove('visible');
+      finishSpeaking();
+    };
+    utt.onerror = () => {
+      clearInterval(resumeInterval);
+      interruptBtn.classList.remove('visible');
+      finishSpeaking();
+    };
+
+    synthesis.speak(utt);
+  }
+
+  function finishSpeaking() {
+    if (conversationMode) setTimeout(startListening, 500);
+    else setState(State.IDLE);
+  }
+
+  function handleInterrupt() {
+    conversationMode = false;
+
+    if (abortController) {
+      abortController.abort();
+      abortController = null;
+    }
+    if (synthesis) synthesis.cancel();
+    if (recognition) try { recognition.abort(); } catch(e) {}
+
+    if (currentState === State.PROCESSING) {
+      pendingUserMessage = null;
+    }
+    if (currentState === State.LISTENING) {
+      const text = (finalTranscript + interimTranscript).trim();
+      if (text) {
+        transcriptText.textContent = text;
+        processQuestion(text);
+        return;
+      }
+    }
+    setState(State.IDLE);
+  }
+
+  function setState(newState) {
+    currentState = newState;
+    avatarContainer.className = 'avatar-container';
+    transcriptArea.className = 'transcript-area';
+    statusIndicator.className = 'status-dot';
+    interruptBtn.classList.remove('visible');
+
+    switch (newState) {
+      case State.IDLE:
+        statusText.textContent = 'Ready';
+        avatarLabel.textContent = 'Tap to start talking';
+        transcriptPlaceholder.textContent = 'Click my avatar to start a conversation...';
+        transcriptPlaceholder.classList.remove('hidden');
+        break;
+      case State.LISTENING:
+        avatarContainer.classList.add('listening');
+        transcriptArea.classList.add('listening');
+        statusIndicator.classList.add('listening');
+        statusText.textContent = 'Listening';
+        avatarLabel.textContent = 'Tap when done';
+        interruptBtn.classList.add('visible');
+        break;
+      case State.PROCESSING:
+        avatarContainer.classList.add('processing');
+        statusIndicator.classList.add('processing');
+        statusText.textContent = 'Thinking';
+        avatarLabel.textContent = 'Thinking...';
+        transcriptPlaceholder.textContent = 'Let me think...';
+        interruptBtn.classList.add('visible');
+        break;
+      case State.SPEAKING:
+        avatarContainer.classList.add('speaking');
+        transcriptArea.classList.add('speaking');
+        statusIndicator.classList.add('speaking');
+        statusText.textContent = 'Speaking';
+        avatarLabel.textContent = 'Tap to stop';
+        interruptBtn.classList.add('visible');
+        break;
+    }
+  }
+</script>
+
 </body>
 </html>

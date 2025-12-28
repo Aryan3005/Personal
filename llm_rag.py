@@ -1,11 +1,11 @@
 from rag import DocumentIngestionPipeline, BM25Engine, VectorEngine, HybridRetriever
-from openai import OpenAI  # ✅ ADDED
 import requests
 import re
 from collections import defaultdict, deque
 
+
 class RAGSystem:
-    def __init__(self, docs_dir="test_docs",memory_k_turns=4):
+    def __init__(self, docs_dir="test_docs", memory_k_turns=4):
         print("🚀 NVIDIA NIM RAG (Mistral Large!)...")
         self.pipeline = DocumentIngestionPipeline()
         self.docs = self.pipeline.load_documents(docs_dir)
@@ -13,11 +13,15 @@ class RAGSystem:
         self.vector = VectorEngine(self.docs)
         self.hybrid = HybridRetriever(self.bm25, self.vector)
         print("✅ NVIDIA Mistral Large + Hybrid RAG ready!")
+
         self.memory_k_turns = memory_k_turns
-        self.chat_memory = defaultdict(lambda: deque(maxlen=memory_k_turns * 2))  # user+assistant msgs
+        self.chat_memory = defaultdict(lambda: deque(maxlen=memory_k_turns * 2))
+
+        self.invoke_url = "https://integrate.api.nvidia.com/v1/chat/completions"
+        self.model = "mistralai/ministral-14b-instruct-2512"
+        self.api_key = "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"
 
     def _rewrite_query(self, user_query: str, history_text: str) -> str:
-        # """Turn 'and what about that?' into a standalone query using history."""
         if not history_text:
             return user_query.strip()
 
@@ -34,31 +38,43 @@ class RAGSystem:
                 "content": f"CHAT HISTORY:\n{history_text}\n\nUSER MESSAGE:\n{user_query}",
             },
         ]
-        rewritten = self._call_nvidia(messages)
+        rewritten = self._call_nvidia(messages, stream=False)
         return rewritten.strip()
 
-    def _call_nvidia(self, messages):
-        # ✅ YOUR EXACT OpenAI CLIENT - REPLACES OLD requests
-        client = OpenAI(
-            base_url="https://integrate.api.nvidia.com/v1",
-            api_key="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"
-        )
+    def _call_nvidia(self, messages, stream=False):
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Accept": "text/event-stream" if stream else "application/json",
+            "Content-Type": "application/json",
+        }
 
-        completion = client.chat.completions.create(
-            model="moonshotai/kimi-k2-thinking",  # YOUR model
-            messages=messages,  # ✅ FIXED - passes actual messages
-            temperature=0.15,
-            top_p=1.00,
-            max_tokens=2048,
-            extra_body={"chat_template_kwargs": {"thinking":True}},
-            stream=False  # ✅ FIXED - non-streaming
-        )
-        
-        # Return format your code expects
-        return completion.choices[0].message.content
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "max_tokens": 2048,
+            "temperature": 0.15,
+            "top_p": 1.00,
+            "frequency_penalty": 0.00,
+            "presence_penalty": 0.00,
+            "stream": stream,
+        }
+
+        resp = requests.post(self.invoke_url, headers=headers, json=payload, timeout=60)
+        resp.raise_for_status()
+
+        if stream:
+            full_text = ""
+            for line in resp.iter_lines():
+                if not line:
+                    continue
+                chunk = line.decode("utf-8")
+                full_text += chunk
+            return full_text
+        else:
+            data = resp.json()
+            return data["choices"][0]["message"]["content"]
 
     def _clean_text(self, text: str) -> str:
-        # remove all dash-like characters
         dash_chars = ["—", "–", "-", "\u2014", "\u2013", "\u2212"]
         for ch in dash_chars:
             text = text.replace(ch, " ")
@@ -67,19 +83,19 @@ class RAGSystem:
 
     def generate(self, query: str, session_id: str = "default"):
         history_list = list(self.chat_memory[session_id])
-        history_text = "\n".join(history_list[-8:])  # last few lines
+        history_text = "\n".join(history_list[-8:])
 
         effective_query = self._rewrite_query(query, history_text)
         docs = self.hybrid.retrieve(effective_query, top_k=3)
-        
-        if docs:
-            context = "\n\n".join(
-                [f"Source: {d.metadata.get('source','')}\n{d.page_content}" for d in docs]
-            )
-        else:
-            context = ""
+
+        if not docs:
             answer = "Don't remember that detail."
             return {"query": query, "response": answer, "sources": []}
+
+        context = "\n\n".join(
+            f"Source: {d.metadata.get('source','')}\n{d.page_content}"
+            for d in docs
+        )
 
         messages = [
             {
@@ -97,14 +113,18 @@ class RAGSystem:
             },
         ]
 
-        raw = self._call_nvidia(messages)
+        raw = self._call_nvidia(messages, stream=False)
         cleaned = self._clean_text(raw)
+
+        self.chat_memory[session_id].append(f"USER: {query}")
+        self.chat_memory[session_id].append(f"ARYAN: {cleaned}")
 
         return {
             "query": query,
             "response": cleaned,
-            "sources": [d.metadata["source"] for d in docs],
+            "sources": [d.metadata.get("source", "") for d in docs],
         }
+
 
 if __name__ == "__main__":
     rag = RAGSystem()

@@ -2,44 +2,54 @@ from flask import Flask, render_template, request, jsonify
 import os
 from llm_rag import RAGSystem
 
-# Tell Flask to look for templates in the current directory
+# index.html is in the project root
 app = Flask(__name__, template_folder='.')
 
-# Initialize your RAG system
-rag_system = RAGSystem(docs_dir="test_docs")
+rag_system = None
 
-# Homepage
-@app.route('/')
+def get_rag_system():
+    global rag_system
+    if rag_system is None:
+        rag_system = RAGSystem(docs_dir="test_docs")
+    return rag_system
+
+@app.route("/")
 def index():
-    return render_template('index.html')
+    # serves root index.html
+    return render_template("index.html")
 
-# Portfolio page
-@app.route('/portfolio')
+@app.route("/portfolio")
 def portfolio():
-    return render_template('portfolio.html')
+    # uses templates/portfolio.html
+    return render_template("templates/portfolio.html")
 
-# RAG API endpoint
-@app.route('/api/rag', methods=['POST'])
+@app.route("/api/rag", methods=["POST"])
 def rag():
-    data = request.json or {}
-    query = data.get("query", "").strip()
+    try:
+        data = request.get_json(silent=True) or {}
+        query = (data.get("query") or "").strip()
 
-    if not query:
+        if not query:
+            return jsonify({
+                "response": "Ask me about my skills, projects, or experience.",
+                "sources": []
+            }), 200
+
+        rag = get_rag_system()
+        result = rag.generate(query)
+
         return jsonify({
-            'response': "Ask me about my skills, projects, or experience.",
-            'sources': []
-        })
+            "response": result.get("response", ""),
+            "sources": result.get("sources", [])
+        }), 200
 
-    result = rag_system.generate(query)
-    return jsonify({
-        'response': result.get("response", ""),
-        'sources': result.get("sources", [])
-    })
+    except Exception as e:
+        # temporary: surface backend error to help debugging
+        return jsonify({
+            "response": f"Backend error: {type(e).__name__}: {str(e)}",
+            "sources": []
+        }), 500
 
-# Run the app
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 8080))
-    print("Running Flask app...")
-    print("Template folder:", app.template_folder)
-    print("Current working dir:", os.getcwd())
-    app.run(host='0.0.0.0', port=port, debug=True)
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host="0.0.0.0", port=port, debug=True)
