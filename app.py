@@ -3,7 +3,7 @@ import os
 from llm_rag import RAGSystem
 
 # index.html is in the project root
-app = Flask(__name__, template_folder='.')
+app = Flask(__name__, template_folder='')
 
 rag_system = None
 
