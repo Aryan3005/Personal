@@ -493,6 +493,24 @@
       animation:toastSlide 0.3s ease-out;
       z-index:1000;
     }
+    .custom-btn {
+  padding: 14px 28px;
+  background: linear-gradient(135deg, #3b82f6, #10b981);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-family: "SF Mono", monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.custom-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
+}
     @keyframes toastSlide{
       from{transform:translateX(400px);opacity:0;}
       to{transform:translateX(0);opacity:1;}
@@ -536,6 +554,7 @@
         <button class="chip" onclick="presetAsk('Tell me about your work experience.')">
           <span>Experience</span><span class="hint">timeline</span>
         </button>
+      <a href="/portfolio" class="custom-btn">Click Me</a>
       </div>
     </aside>
 

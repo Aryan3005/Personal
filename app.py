@@ -20,7 +20,6 @@ def index():
 
 @app.route("/portfolio")
 def portfolio():
-    # uses templates/portfolio.html
     return render_template("templates/portfolio.html")
 
 @app.route("/api/rag", methods=["POST"])
