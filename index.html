@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<<<<<<< HEAD:index.html
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1197,6 +1198,397 @@
 
   async function init() {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+=======
+  <meta charset="UTF-8" />
+  <title>Aryan – Personal AI Workspace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      font-family: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+      background: radial-gradient(circle at top,#1e1b4b 0%,#0f0f23 55%,#050a1a 100%);
+      color:#e5e9f0;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .frame{
+      width:100%;
+      max-width:1400px;
+      height:calc(100vh - 40px);
+      background:rgba(15,20,35,0.98);
+      border-radius:24px;
+      border:1px solid rgba(59,130,246,0.4);
+      box-shadow:0 25px 70px rgba(0,0,0,0.6);
+      display:grid;
+      grid-template-columns:320px 1.4fr;
+      overflow:hidden;
+    }
+
+    /* LEFT PANEL */
+    .sidebar{
+      background:linear-gradient(180deg,#1e293b 0%,#111827 60%,#0f172a 100%);
+      border-right:1px solid rgba(59,130,246,0.3);
+      padding:24px 20px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand-icon{
+      width:32px;height:32px;border-radius:10px;
+      background:linear-gradient(135deg,#3b82f6,#10b981);
+      display:flex;align-items:center;justify-content:center;
+      color:#ffffff;font-weight:700;font-size:16px;
+    }
+    .brand-title{
+      font-weight:600;font-size:1.15rem;color:#f8fafc;
+    }
+    .brand-sub{
+      font-size:.8rem;color:#94a3b8;
+    }
+
+    .avatar-card{
+      padding:20px 16px;
+      border-radius:20px;
+      background:linear-gradient(135deg,#1e3a8a20,#0ea5e920);
+      box-shadow:0 15px 35px rgba(30,58,138,0.4);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+    }
+    .avatar-shell{
+      width:128px;height:128px;border-radius:50%;
+      overflow:hidden;
+      border:2px solid rgba(59,130,246,0.7);
+      box-shadow:0 0 25px rgba(59,130,246,0.4);
+      background:#0f172a;
+      cursor:pointer;
+      transition:all 0.2s;
+    }
+    .avatar-shell:hover{box-shadow:0 0 35px rgba(59,130,246,0.6);}
+    .avatar-shell img{
+      width:100%;height:100%;object-fit:cover;
+    }
+    .avatar-caption{
+      font-size:.88rem;color:#cbd5e1;text-align:center;
+      line-height:1.4;
+    }
+    .status-row{
+      display:flex;align-items:center;gap:8px;
+      font-size:.8rem;color:#94a3b8;
+    }
+    .status-dot{
+      width:10px;height:10px;border-radius:50%;
+      background:#10b981;box-shadow:0 0 12px rgba(16,185,129,0.6);
+    }
+
+    .section-label{
+      font-size:.82rem;
+      text-transform:uppercase;
+      letter-spacing:.1em;
+      color:#94a3b8;
+      margin-bottom:8px;
+    }
+    .chip-group{
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .chip{
+      border-radius:14px;
+      padding:12px 16px;
+      border:1px solid rgba(75,85,99,0.4);
+      background:rgba(30,41,59,0.8);
+      color:#e5e9f0;
+      font-size:.9rem;
+      display:flex;justify-content:space-between;align-items:center;
+      cursor:pointer;
+      transition:all .2s;
+      box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    }
+    .chip:hover{
+      background:rgba(59,130,246,0.15);
+      border-color:#3b82f6;
+      transform:translateY(-2px);
+      box-shadow:0 8px 25px rgba(59,130,246,0.3);
+    }
+    .chip span.hint{font-size:.78rem;color:#60a5fa;}
+
+    /* RIGHT PANEL */
+    .main{
+      display:flex;flex-direction:column;
+      padding:28px 32px;
+      background:linear-gradient(to bottom,#0f172a 0%,#111827 100%);
+    }
+    .topbar{
+      display:flex;justify-content:space-between;align-items:center;
+      padding-bottom:16px;
+      border-bottom:1px solid rgba(148,163,184,0.2);
+      margin-bottom:20px;
+    }
+    .top-title{font-weight:600;color:#f8fafc;font-size:1.25rem;}
+    .top-sub{font-size:.85rem;color:#94a3b8;}
+
+    .console{
+      flex:1;
+      background:rgba(17,24,39,0.9);
+      border-radius:24px;
+      padding:24px 24px 20px;
+      overflow-y:auto;
+      box-shadow:inset 0 0 0 1px rgba(59,130,246,0.3);
+      position:relative;
+    }
+    .console::before{
+      content:"";
+      position:absolute;inset:0;
+      background-image:linear-gradient(rgba(148,163,184,0.08) 1px,transparent 1px),
+                        linear-gradient(90deg,rgba(148,163,184,0.08) 1px,transparent 1px);
+      background-size:24px 24px;
+      opacity:0.5;
+      pointer-events:none;
+    }
+
+    .line{
+      position:relative;
+      margin-bottom:14px;
+      padding:16px 20px;
+      border-radius:18px;
+      background:rgba(30,41,59,0.9);
+      color:#f8fafc;
+      font-size:.95rem;
+      box-shadow:0 4px 16px rgba(0,0,0,0.3);
+    }
+    .line.user{border-left:4px solid #3b82f6;}
+    .line.aryan{border-left:4px solid #10b981;}
+    .label{
+      font-size:.78rem;color:#94a3b8;
+      margin-bottom:6px;
+      letter-spacing:.1em;
+      text-transform:uppercase;
+      font-weight:500;
+    }
+    .sources{
+      font-size:.75rem;color:#94a3b8;margin-top:8px;
+      font-family:inherit;
+    }
+
+    .input-row{
+      margin-top:20px;
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .input-shell{
+      flex:1;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:16px 20px;
+      border-radius:20px;
+      background:rgba(30,41,59,0.9);
+      box-shadow:0 6px 20px rgba(0,0,0,0.4);
+      border:1px solid rgba(59,130,246,0.3);
+    }
+    .input-shell input{
+      flex:1;
+      border:none;
+      background:transparent;
+      outline:none;
+      color:#f8fafc;
+      font-size:.98rem;
+    }
+    .input-shell input::placeholder{color:#94a3b8}
+
+    .micBtn{
+      width:40px;height:40px;border-radius:50%;border:none;
+      background:linear-gradient(135deg,#f59e0b,#ef4444);
+      display:flex;align-items:center;justify-content:center;
+      color:#ffffff;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow:0 4px 15px rgba(245,158,11,0.4);
+      transition:all .2s;
+    }
+    .micBtn:hover{
+      transform:translateY(-2px) scale(1.05);
+      box-shadow:0 8px 25px rgba(245,158,11,0.6);
+    }
+
+    .send-btn{
+      width:48px;height:48px;border-radius:20px;border:none;
+      background:linear-gradient(135deg,#10b981,#059669);
+      display:flex;align-items:center;justify-content:center;
+      color:#ffffff;
+      font-size:20px;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(16,185,129,0.4);
+      transition:all .2s;
+    }
+    .send-btn:hover{
+      transform:translateY(-2px) scale(1.03);
+      box-shadow:0 10px 30px rgba(16,185,129,0.6);
+    }
+
+    .toggle-row{
+      margin-top:16px;font-size:.85rem;color:#94a3b8;
+      display:flex;align-items:center;gap:10px;
+    }
+    .toggle-row input{accent-color:#10b981;width:18px;height:18px;}
+
+    @media(max-width:980px){
+      .frame{grid-template-columns:1fr;height:auto;}
+      .sidebar{display:none;}
+      body{padding:16px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <!-- LEFT -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">AG</div>
+        <div class="brand-title">Aryan</div>
+        <div class="brand-sub">CS Student • London</div>
+      </div>
+
+      <div class="avatar-card">
+        <div class="avatar-shell" onclick="presetAsk('Tell me about yourself.')">
+          <img src="/static/aryan_avatar.png" alt="Aryan">
+        </div>
+        <div class="avatar-caption">Ask about my background and experience</div>
+        <div class="status-row">
+          <div class="status-dot"></div>
+          <span>Online</span>
+        </div>
+      </div>
+
+      <div class="section-label">Quick Access</div>
+      <div class="chip-group">
+        <button class="chip" onclick="presetAsk('Tell me about yourself.')">
+          <span>About you</span><span class="hint">overview</span>
+        </button>
+        <button class="chip" onclick="presetAsk('What are your technical skills?')">
+          <span>Your skills</span><span class="hint">tech stack</span>
+        </button>
+        <button class="chip" onclick="presetAsk('What projects have you worked on?')">
+          <span>Projects</span><span class="hint">portfolio</span>
+        </button>
+        <button class="chip" onclick="presetAsk('Tell me about your work experience.')">
+          <span>Experience</span><span class="hint">timeline</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT -->
+    <main class="main">
+      <div class="topbar">
+        <div class="top-title">AI Console</div>
+        <div class="top-sub">Professional responses about Aryan Gupta</div>
+      </div>
+
+      <div id="conversation" class="console">
+        <div class="line aryan">
+          <div class="label">ARYAN</div>
+          <div>Hi, I'm Aryan. Click any shortcut or ask me about my skills, projects, experience, or university work.</div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-shell">
+          <button type="button" class="micBtn" id="micBtn">🎙</button>
+          <input id="inputBox" placeholder="Ask about skills, projects, experience...">
+        </div>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+
+      <div class="toggle-row">
+        <label><input type="checkbox" id="voiceToggle" checked> Voice responses</label>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const convo = document.getElementById('conversation');
+    const inputBox = document.getElementById('inputBox');
+
+    function addLine(text, role, sources){
+      const line = document.createElement('div');
+      line.className = 'line ' + role;
+      const label = document.createElement('div');
+      label.className = 'label';
+      label.textContent = role === 'user' ? 'YOU' : 'ARYAN';
+      const body = document.createElement('div');
+      body.textContent = text;
+      line.appendChild(label);
+      line.appendChild(body);
+      if (role === 'aryan' && sources && sources.length){
+        const s = document.createElement('div');
+        s.className = 'sources';
+        s.textContent = 'sources: ' + sources.join(', ');
+        line.appendChild(s);
+      }
+      convo.appendChild(line);
+      convo.scrollTop = convo.scrollHeight;
+    }
+
+    function speak(text){
+      try{
+        if (!('speechSynthesis' in window)) return;
+        if (!document.getElementById('voiceToggle').checked) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-GB';
+        u.rate = 1.0;
+        u.pitch = 1.0;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }catch(e){console.error(e);}
+    }
+
+    async function sendMessage(){
+      const text = inputBox.value.trim();
+      if (!text) return;
+      addLine(text, 'user');
+      inputBox.value = '';
+
+      const thinking = document.createElement('div');
+      thinking.className = 'line aryan';
+      thinking.innerHTML = '<div class="label">ARYAN</div><div>Processing...</div>';
+      convo.appendChild(thinking);
+      convo.scrollTop = convo.scrollHeight;
+
+      try{
+        const res = await fetch('/api/rag',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({query:text})
+        });
+        const data = await res.json();
+        convo.removeChild(thinking);
+        addLine(data.response || 'No answer.', 'aryan', data.sources || []);
+        speak(data.response || '');
+      }catch(err){
+        convo.removeChild(thinking);
+        addLine('Error contacting backend.', 'aryan');
+      }
+    }
+
+    function presetAsk(text){
+      inputBox.value = text;
+      sendMessage();
+    }
+
+    let recognizer;
+    function initSpeech(){
+>>>>>>> a1e873d (final reback):templates/index.html
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       recognition = new SR();
       recognition.continuous = true;
@@ -1210,6 +1602,7 @@
         }
       };
     }
+<<<<<<< HEAD:index.html
 
     avatarContainer.addEventListener('click', handleAvatarClick);
     sendBtn.addEventListener('click', handleTextSend);
@@ -1335,6 +1728,12 @@
     } catch (e) {
       if (e.name === 'AbortError') {
         pendingUserMessage = null;
+=======
+    document.getElementById('micBtn').addEventListener('click',()=>{
+      if (!recognizer) recognizer = initSpeech();
+      if (!recognizer){
+        alert('Speech recognition not supported.');
+>>>>>>> a1e873d (final reback):templates/index.html
         return;
       }
       if (thisRequestId !== currentRequestId) return;
